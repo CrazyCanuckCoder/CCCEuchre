@@ -10,7 +10,6 @@ using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
-using System.Windows.Threading;
 
 namespace Euchre.UserControls;
 
@@ -19,10 +18,6 @@ namespace Euchre.UserControls;
 /// </summary>
 public partial class HorizontalPlayerDisplayUserControl : UserControl, IBasePlayerDisplay
 {
-    private static readonly TimeSpan CardSelectionDuration = TimeSpan.FromSeconds(30);
-    private readonly Stopwatch _cardSelectionStopwatch = new();
-    private bool _cardSelectionTimedOut;
-
     public HorizontalPlayerDisplayUserControl()
     {
         InitializeComponent();
@@ -30,6 +25,22 @@ public partial class HorizontalPlayerDisplayUserControl : UserControl, IBasePlay
         SuitImage = new Image();
         DataContext = this;
     }
+
+    /// <summary>
+    /// The duration of time that the user has to select a card before the card selection timer expires.
+    /// </summary>
+    private static readonly TimeSpan CardSelectionDuration = TimeSpan.FromSeconds(30);
+
+    /// <summary>
+    /// The stopwatch used to track the time remaining for the user to select a card before the card 
+    /// selection timer expires and the card is selected for the user.
+    /// </summary>
+    private readonly Stopwatch _cardSelectionStopwatch = new();
+
+    /// <summary>
+    /// Indicates whether the card selection timer has expired and the card has been selected for the user.
+    /// </summary>
+    private bool _cardSelectionTimedOut;
 
 
     /// <summary>
@@ -115,8 +126,14 @@ public partial class HorizontalPlayerDisplayUserControl : UserControl, IBasePlay
     /// </summary>
     public Brush TricksColour { get; }
 
+    /// <summary>
+    /// Fired when the card selection timer has expired.
+    /// </summary>
     public event EventHandler? CardSelectionTimedOut;
 
+    /// <summary>
+    /// Starts the card selection timer that limits the time available for card selection by the user.
+    /// </summary>
     public void StartCardSelectionTimer()
     {
         _cardSelectionStopwatch.Restart();
@@ -125,6 +142,9 @@ public partial class HorizontalPlayerDisplayUserControl : UserControl, IBasePlay
         UpdateCardSelectionTimer(CardSelectionDuration);
     }
 
+    /// <summary>
+    /// Stops the card selection timer and resets the display of the timer to its initial state.
+    /// </summary>
     public void StopCardSelectionTimer()
     {
         _cardSelectionStopwatch.Reset();
@@ -133,6 +153,10 @@ public partial class HorizontalPlayerDisplayUserControl : UserControl, IBasePlay
         TimerCountText.Text = CardSelectionDuration.TotalSeconds.ToString(CultureInfo.InvariantCulture);
     }
 
+    /// <summary>
+    /// Updates the display of the card selection timer based on the time remaining for the user to select
+    /// a card.
+    /// </summary>
     public void UpdateCardSelectionTimer()
     {
         var remaining = CardSelectionDuration - _cardSelectionStopwatch.Elapsed;
@@ -151,6 +175,11 @@ public partial class HorizontalPlayerDisplayUserControl : UserControl, IBasePlay
         UpdateCardSelectionTimer(remaining);
     }
 
+    /// <summary>
+    /// Updates the display of the card selection timer based on the time remaining for the user to select
+    /// a card.
+    /// </summary>
+    /// <param name="remaining">The time remaining for the user to select a card.</param>
     private void UpdateCardSelectionTimer(TimeSpan remaining)
     {
         TimerCountText.Text = Math.Ceiling(remaining.TotalSeconds).ToString(CultureInfo.InvariantCulture);
@@ -189,7 +218,10 @@ public partial class HorizontalPlayerDisplayUserControl : UserControl, IBasePlay
         };
     }
 
-
+    /// <summary>
+    /// Sets the suit that the player called as trump and displays the corresponding icon on the control.
+    /// </summary>
+    /// <param name="trump">The suit that was called as trump.</param>
     public void SetTrumpSuit(Suit trump)
     {
         SuitImage = new Image()
@@ -199,6 +231,9 @@ public partial class HorizontalPlayerDisplayUserControl : UserControl, IBasePlay
         SuitIconVisibility = Visibility.Visible;
     }
 
+    /// <summary>
+    /// Clears the suit that the player called as trump and hides the corresponding icon on the control.
+    /// </summary>
     public void ClearTrumpSuit()
     {
         SuitImage.Source = null;
