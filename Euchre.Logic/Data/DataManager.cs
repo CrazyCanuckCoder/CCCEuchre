@@ -117,6 +117,7 @@ public class DataManager : IDataManager
         stateDS.ReadXml(FILE_NAME);
         var gameDataRow = stateDS.GameData.First();
 
+        AddPlayersToGameState(gameStateManager, stateDS, gameDataRow);
         AddRemainingProperties(gameStateManager, gameDataRow);
         AddPlayedTricks(gameStateManager, stateDS);
         AddTeamScores(gameStateManager, stateDS);
@@ -133,15 +134,13 @@ public class DataManager : IDataManager
     /// properties of the game state manager.
     /// </remarks>
     /// <param name="gameStateManager">An existing game state manager.</param>
-    public void AddPlayersToGameState(IGameStateManager gameStateManager)
+    private void AddPlayersToGameState(IGameStateManager gameStateManager, GameStateDS stateDS, 
+        GameStateDS.GameDataRow gameDataRow)
     {
-        GameStateDS stateDS = new();
-        stateDS.ReadXml(FILE_NAME);
-        var gameDataRow = stateDS.GameData.First();
-
         AddPlayers(gameStateManager, stateDS);
         AddPlayerBasedProperties(gameStateManager, stateDS, gameDataRow);
     }
+
     /// <summary>
     /// Updates the team scores in the game state manager with the scores from the dataset.
     /// </summary>
