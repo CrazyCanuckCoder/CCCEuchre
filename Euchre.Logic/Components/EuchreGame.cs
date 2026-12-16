@@ -58,7 +58,6 @@ public class EuchreGame : IEuchreGame
         var tempGameManager = _dataManager.LoadGameState()
                      ?? throw new InvalidGameConditionException("No saved game found.");
         gameStateManager.CopyFrom(tempGameManager);
-        _dataManager.AddPlayersToGameState(gameStateManager);
         GameInfo = gameStateManager;
 
         // Flag that we are resuming – the UI can react accordingly.
